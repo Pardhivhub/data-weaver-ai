@@ -114,54 +114,71 @@ export function ChatMessage({ message }: ChatMessageProps) {
                   )}
                 </Button>
               </div>
-              <pre className="code-block p-3 overflow-x-auto text-sm text-primary">
+              <pre className="bg-slate-900 border border-primary/30 rounded-lg p-4 overflow-x-auto text-sm text-primary font-mono">
                 <code>{formatSQLForDisplay(message.generatedSQL)}</code>
               </pre>
             </div>
           )}
 
           {/* Query Results */}
-          {message.queryResult?.success && message.queryResult.data && (
+          {message.queryResult?.success && message.queryResult.data && message.queryResult.data.length > 0 && (
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  Results ({message.queryResult.rowCount} rows)
+                <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                  📊 Results ({message.queryResult.rowCount} rows)
                 </span>
                 {message.queryResult.executionTime && (
-                  <span className="text-xs text-muted-foreground">
-                    {message.queryResult.executionTime}ms
+                  <span className="text-xs text-success font-medium">
+                    ⚡ {message.queryResult.executionTime}ms
                   </span>
                 )}
               </div>
-              <div className="code-block overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border">
-                      {message.queryResult.data.length > 0 &&
-                        Object.keys(message.queryResult.data[0]).map((key) => (
+              <div className="bg-slate-900 border border-border rounded-lg overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-slate-800 border-b border-border">
+                        {Object.keys(message.queryResult.data[0]).map((key) => (
                           <th
                             key={key}
-                            className="px-3 py-2 text-left font-medium text-muted-foreground"
+                            className="px-4 py-3 text-left font-bold text-primary uppercase text-xs tracking-wider"
                           >
                             {key}
                           </th>
                         ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {message.queryResult.data.slice(0, 10).map((row, i) => (
-                      <tr key={i} className="border-b border-border/50 last:border-0">
-                        {Object.values(row).map((value, j) => (
-                          <td key={j} className="px-3 py-2 text-foreground">
-                            {String(value)}
-                          </td>
-                        ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-border/50">
+                      {message.queryResult.data.slice(0, 10).map((row, i) => (
+                        <tr 
+                          key={i} 
+                          className="hover:bg-slate-800/50 transition-colors"
+                        >
+                          {Object.values(row).map((value, j) => (
+                            <td 
+                              key={j} 
+                              className="px-4 py-3 text-foreground font-medium whitespace-nowrap"
+                            >
+                              {value === null ? (
+                                <span className="text-muted-foreground italic">null</span>
+                              ) : typeof value === 'boolean' ? (
+                                <span className={value ? 'text-success' : 'text-destructive'}>
+                                  {String(value)}
+                                </span>
+                              ) : typeof value === 'number' ? (
+                                <span className="text-accent font-mono">{value.toLocaleString()}</span>
+                              ) : (
+                                String(value)
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 {message.queryResult.data.length > 10 && (
-                  <div className="px-3 py-2 text-xs text-muted-foreground text-center border-t border-border">
+                  <div className="px-4 py-2 text-xs text-muted-foreground text-center bg-slate-800 border-t border-border">
                     Showing 10 of {message.queryResult.rowCount} rows
                   </div>
                 )}
