@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles } from 'lucide-react';
+import { Send, Sparkles, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
   isLoading: boolean;
+  onCancel?: () => void;
   placeholder?: string;
 }
 
@@ -18,7 +19,7 @@ const EXAMPLE_QUERIES = [
   'Explain the correlation between price and demand',
 ];
 
-export function ChatInput({ onSend, isLoading, placeholder }: ChatInputProps) {
+export function ChatInput({ onSend, isLoading, onCancel, placeholder }: ChatInputProps) {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -84,23 +85,30 @@ export function ChatInput({ onSend, isLoading, placeholder }: ChatInputProps) {
             />
           </div>
           
-          <Button
-            onClick={handleSubmit}
-            disabled={!input.trim() || isLoading}
-            size="icon"
-            className={cn(
-              'h-12 w-12 rounded-xl shrink-0 transition-all',
-              input.trim() && !isLoading
-                ? 'bg-primary hover:bg-primary/90 glow-primary'
-                : 'bg-muted hover:bg-muted/80'
-            )}
-          >
-            {isLoading ? (
-              <Sparkles className="w-5 h-5 animate-pulse-slow" />
-            ) : (
+          {isLoading ? (
+            <Button
+              onClick={onCancel}
+              size="icon"
+              variant="destructive"
+              className="h-12 w-12 rounded-xl shrink-0 transition-all"
+            >
+              <Square className="w-5 h-5" />
+            </Button>
+          ) : (
+            <Button
+              onClick={handleSubmit}
+              disabled={!input.trim()}
+              size="icon"
+              className={cn(
+                'h-12 w-12 rounded-xl shrink-0 transition-all',
+                input.trim()
+                  ? 'bg-primary hover:bg-primary/90 glow-primary'
+                  : 'bg-muted hover:bg-muted/80'
+              )}
+            >
               <Send className="w-5 h-5" />
-            )}
-          </Button>
+            </Button>
+          )}
         </div>
       </div>
 

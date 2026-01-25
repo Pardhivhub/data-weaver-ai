@@ -6,60 +6,24 @@ import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { EmptyState } from '@/components/EmptyState';
 import { useRAGChat } from '@/hooks/useRAGChat';
-import { TableSchema, DatabaseConnection } from '@/types/rag';
+import { DatabaseConnection } from '@/types/rag';
+import { DEMO_SCHEMAS } from '@/lib/demo-database';
+import { buildSchemaIndex } from '@/lib/schema-indexer';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Database, Plug } from 'lucide-react';
+import { Database, Plug, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-
-// Demo schemas for testing
-const DEMO_SCHEMAS: TableSchema[] = [
-  {
-    tableName: 'users',
-    rowCount: 15420,
-    columns: [
-      { name: 'id', type: 'uuid', nullable: false, isPrimaryKey: true },
-      { name: 'email', type: 'varchar', nullable: false },
-      { name: 'name', type: 'varchar', nullable: true },
-      { name: 'created_at', type: 'timestamp', nullable: false },
-      { name: 'status', type: 'varchar', nullable: false },
-    ],
-    description: 'User accounts and profiles',
-  },
-  {
-    tableName: 'orders',
-    rowCount: 89234,
-    columns: [
-      { name: 'id', type: 'uuid', nullable: false, isPrimaryKey: true },
-      { name: 'user_id', type: 'uuid', nullable: false, isForeignKey: true },
-      { name: 'total', type: 'decimal', nullable: false },
-      { name: 'status', type: 'varchar', nullable: false },
-      { name: 'created_at', type: 'timestamp', nullable: false },
-    ],
-    description: 'Customer orders',
-  },
-  {
-    tableName: 'products',
-    rowCount: 3421,
-    columns: [
-      { name: 'id', type: 'uuid', nullable: false, isPrimaryKey: true },
-      { name: 'name', type: 'varchar', nullable: false },
-      { name: 'price', type: 'decimal', nullable: false },
-      { name: 'category', type: 'varchar', nullable: true },
-      { name: 'stock', type: 'integer', nullable: false },
-    ],
-    description: 'Product catalog',
-  },
-];
+import { Badge } from '@/components/ui/badge';
 
 const Index = () => {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [connection, setConnection] = useState<DatabaseConnection | undefined>();
-  const [schemas, setSchemas] = useState<TableSchema[]>([]);
+  const [schemas, setSchemas] = useState(DEMO_SCHEMAS);
+  const [schemaIndex, setSchemaIndex] = useState(() => buildSchemaIndex(DEMO_SCHEMAS));
   const [isConnecting, setIsConnecting] = useState(false);
 
-  const { messages, isLoading, processQuery, clearMessages } = useRAGChat({
+  const { messages, isLoading, processQuery, clearMessages, cancelRequest } = useRAGChat({
     schemas,
     onError: (error) => toast({ title: 'Error', description: error, variant: 'destructive' }),
   });
@@ -68,24 +32,51 @@ const Index = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Auto-connect with demo data on mount
+  useEffect(() => {
+    const autoConnect = async () => {
+      setIsConnecting(true);
+      await new Promise(r => setTimeout(r, 500));
+      setConnection({
+        id: crypto.randomUUID(),
+        name: 'Demo E-Commerce DB',
+        type: 'postgresql',
+        isConnected: true,
+        lastSync: new Date(),
+      });
+      setSchemas(DEMO_SCHEMAS);
+      setSchemaIndex(buildSchemaIndex(DEMO_SCHEMAS));
+      setIsConnecting(false);
+    };
+    autoConnect();
+  }, []);
+
   const handleConnect = async (conn: Omit<DatabaseConnection, 'id' | 'isConnected' | 'lastSync'>) => {
     setIsConnecting(true);
-    // Simulate connection with demo data
     await new Promise(r => setTimeout(r, 1000));
-    setConnection({
+    
+    const newConnection = {
       ...conn,
       id: crypto.randomUUID(),
       isConnected: true,
       lastSync: new Date(),
-    });
+    };
+    
+    setConnection(newConnection);
     setSchemas(DEMO_SCHEMAS);
+    setSchemaIndex(buildSchemaIndex(DEMO_SCHEMAS));
     setIsConnecting(false);
-    toast({ title: 'Connected', description: `Connected to ${conn.name} with ${DEMO_SCHEMAS.length} tables` });
+    
+    toast({ 
+      title: '✅ Connected', 
+      description: `Connected to ${conn.name} with ${DEMO_SCHEMAS.length} tables (${schemaIndex.totalRows.toLocaleString()} rows)` 
+    });
   };
 
   const handleDisconnect = () => {
     setConnection(undefined);
     setSchemas([]);
+    setSchemaIndex(buildSchemaIndex([]));
     clearMessages();
   };
 
@@ -94,9 +85,10 @@ const Index = () => {
     await new Promise(r => setTimeout(r, 800));
     if (connection) {
       setConnection({ ...connection, lastSync: new Date() });
+      setSchemaIndex(buildSchemaIndex(schemas));
     }
     setIsConnecting(false);
-    toast({ title: 'Synced', description: 'Schema refreshed successfully' });
+    toast({ title: '✅ Synced', description: 'Schema index refreshed successfully' });
   };
 
   return (
@@ -115,6 +107,22 @@ const Index = () => {
                 <Plug className="w-4 h-4" /> Connect
               </TabsTrigger>
             </TabsList>
+            
+            {/* Schema Stats */}
+            {connection?.isConnected && (
+              <div className="px-4 py-2 flex gap-2 flex-wrap">
+                <Badge variant="secondary" className="text-xs">
+                  {schemaIndex.totalTables} tables
+                </Badge>
+                <Badge variant="secondary" className="text-xs">
+                  {schemaIndex.totalColumns} columns
+                </Badge>
+                <Badge variant="secondary" className="text-xs">
+                  {schemaIndex.totalRows.toLocaleString()} rows
+                </Badge>
+              </div>
+            )}
+            
             <TabsContent value="schema" className="flex-1 mt-0">
               <SchemaExplorer schemas={schemas} />
             </TabsContent>
@@ -128,6 +136,14 @@ const Index = () => {
               />
             </TabsContent>
           </Tabs>
+          
+          {/* AI Powered Badge */}
+          <div className="p-4 border-t border-border">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Sparkles className="w-3 h-3 text-primary" />
+              <span>Powered by Lovable AI (Free)</span>
+            </div>
+          </div>
         </aside>
 
         {/* Main Chat Area */}
@@ -151,6 +167,7 @@ const Index = () => {
               <ChatInput
                 onSend={processQuery}
                 isLoading={isLoading}
+                onCancel={cancelRequest}
                 placeholder={schemas.length ? 'Ask about your data...' : 'Connect a database to start...'}
               />
             </div>
