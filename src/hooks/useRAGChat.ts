@@ -7,10 +7,11 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface UseRAGChatOptions {
   schemas: TableSchema[];
+  model: string;
   onError?: (error: string) => void;
 }
 
-export function useRAGChat({ schemas, onError }: UseRAGChatOptions) {
+export function useRAGChat({ schemas, model, onError }: UseRAGChatOptions) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [currentIntent, setCurrentIntent] = useState<IntentClassification | null>(null);
@@ -131,6 +132,7 @@ Please try:
             description: table.description,
           },
           intent: 'SQL',
+          model,
         },
       });
 
@@ -218,6 +220,7 @@ Please try:
           },
           intent: 'ANALYSIS',
           stream: true,
+          model,
         }),
         signal: abortControllerRef.current?.signal,
       });

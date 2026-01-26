@@ -5,6 +5,7 @@ import { ConnectionPanel } from '@/components/ConnectionPanel';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { EmptyState } from '@/components/EmptyState';
+import { ModelSelector } from '@/components/ModelSelector';
 import { useRAGChat } from '@/hooks/useRAGChat';
 import { DatabaseConnection } from '@/types/rag';
 import { DEMO_SCHEMAS } from '@/lib/demo-database';
@@ -22,9 +23,11 @@ const Index = () => {
   const [schemas, setSchemas] = useState(DEMO_SCHEMAS);
   const [schemaIndex, setSchemaIndex] = useState(() => buildSchemaIndex(DEMO_SCHEMAS));
   const [isConnecting, setIsConnecting] = useState(false);
+  const [selectedModel, setSelectedModel] = useState('google/gemini-3-flash-preview');
 
   const { messages, isLoading, processQuery, clearMessages, cancelRequest } = useRAGChat({
     schemas,
+    model: selectedModel,
     onError: (error) => toast({ title: 'Error', description: error, variant: 'destructive' }),
   });
 
@@ -136,6 +139,14 @@ const Index = () => {
               />
             </TabsContent>
           </Tabs>
+          
+          {/* AI Model Selector */}
+          <div className="p-4 border-t border-border">
+            <div className="flex flex-col gap-2">
+              <span className="text-xs text-muted-foreground font-medium">AI Model</span>
+              <ModelSelector value={selectedModel} onChange={setSelectedModel} />
+            </div>
+          </div>
           
           {/* AI Powered Badge */}
           <div className="p-4 border-t border-border">

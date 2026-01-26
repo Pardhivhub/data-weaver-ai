@@ -18,8 +18,9 @@ serve(async (req) => {
   }
 
   try {
-    const { query, table, intent, stream, conversationHistory } = await req.json();
+    const { query, table, intent, stream, conversationHistory, model } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    const selectedModel = model || "google/gemini-3-flash-preview";
     
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
@@ -91,7 +92,7 @@ Be concise but thorough. Use bullet points for clarity when appropriate.`;
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
+          model: selectedModel,
           messages,
           stream: true,
           max_tokens: 1024,
@@ -131,7 +132,7 @@ Be concise but thorough. Use bullet points for clarity when appropriate.`;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: selectedModel,
         messages,
         max_tokens: 512,
         temperature: 0.1, // Low temperature for SQL generation
