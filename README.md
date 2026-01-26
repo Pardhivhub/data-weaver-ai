@@ -1,73 +1,72 @@
-# Welcome to your Lovable project
+# Data Weaver AI 🕸️🤖
 
-## Project info
+Data Weaver AI is an intelligent RAG (Retrieval-Augmented Generation) chatbot designed to interact with your database using natural language. It allows users to query data, analyze schemas, and generate SQL queries automatically without writing a single line of code.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+![Status](https://img.shields.io/badge/Status-Active-success)
+![Stack](https://img.shields.io/badge/Stack-FastAPI%20%7C%20React%20%7C%20Llama%203.2-blue)
 
-## How can I edit this code?
+## 🚀 Key Features
 
-There are several ways of editing your application.
+*   **Text-to-SQL**: Converts natural language questions (e.g., "Total good bags for Machine 1?") into valid SQL queries.
+*   **Schema RAG**: Uses vector search to identify relevant tables and columns dynamically.
+*   **Analysis Mode**: Explains database schemas and terms (e.g., "What is EGA?") instead of just running queries.
+*   **Dynamic Introspection**: Automatically detects schema changes on startup—no manual extraction required.
+*   **Multi-Database Support**: Seamlessly switches between PostgreSQL and SQLite.
+*   **Safe Execution**: Read-only permission enforcement and query validation.
 
-**Use Lovable**
+## 🛠️ Tech Stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+*   **Backend**: Python 3.9+, FastAPI, Uvicorn
+*   **Frontend**: React (Vite), TypeScript, Tailwind CSS
+*   **AI/LLM**: Ollama (running Llama 3.2 3B), SentenceTransformers (`all-MiniLM-L6-v2`)
+*   **Database**: PostgreSQL (Production), SQLite (Development/Fallback)
 
-Changes made via Lovable will be committed automatically to this repo.
+## 📦 Installation & Setup
 
-**Use your preferred IDE**
+### Prerequisites
+1.  **Python 3.9+**
+2.  **Node.js & npm**
+3.  **Ollama**: Installed and running locally.
+    *   Pull the model: `ollama pull llama3.2:3b`
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+### 1. Clone the Repository
+```bash
+git clone <repository-url>
+cd data-weaver-ai
 ```
 
-**Edit a file directly in GitHub**
+### 2. Backend Setup
+```bash
+cd backend
+python3 -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+**Database Configuration**:
+*   **PostgreSQL**: Create a `.env` file in `backend/` with:
+    ```env
+    DATABASE_URL=postgresql://user:password@localhost:5432/your_db_name
+    ```
+*   **SQLite**: Default fallback. The app uses `backend/triniti_db.sqlite`. You can copy your own SQLite file there.
 
-**Use GitHub Codespaces**
+### 3. Frontend Setup
+Open a new terminal in the project root:
+```bash
+npm install
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## 🏃‍♂️ Running the Application
 
-## What technologies are used for this project?
+### Start Backend
+In the `backend/` directory (with venv active):
+```bash
+python main.py
+```
+*Server runs at `http://localhost:8000`*
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### Start Frontend
+In the project root:
+```bash
+npm run dev
+```
