@@ -13,6 +13,7 @@ Data Weaver AI is an intelligent RAG (Retrieval-Augmented Generation) chatbot de
 *   **Dynamic Introspection**: Automatically detects schema changes on startup—no manual extraction required.
 *   **Multi-Database Support**: Seamlessly switches between PostgreSQL and SQLite.
 *   **Safe Execution**: Read-only permission enforcement and query validation.
+*   **Centralized Configuration**: Easily connect across different laptops using environment variables.
 
 ## 🛠️ Tech Stack
 
@@ -35,7 +36,17 @@ git clone <repository-url>
 cd data-weaver-ai
 ```
 
-### 2. Backend Setup
+### 2. Configuration
+Create a `.env` file in the root directory (based on `.env.example`):
+```env
+# Backend API URL (use your IP for cross-laptop access)
+VITE_API_URL=http://localhost:8000
+
+# Database connection string
+DATABASE_URL=postgresql://user:password@localhost:5432/your_db_name
+```
+
+### 3. Backend Setup
 ```bash
 cd backend
 python3 -m venv venv
@@ -43,15 +54,8 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-**Database Configuration**:
-*   **PostgreSQL**: Create a `.env` file in `backend/` with:
-    ```env
-    DATABASE_URL=postgresql://user:password@localhost:5432/your_db_name
-    ```
-*   **SQLite**: Default fallback. The app uses `backend/triniti_db.sqlite`. You can copy your own SQLite file there.
-
-### 3. Frontend Setup
-Open a new terminal in the project root:
+### 4. Frontend Setup
+In the project root:
 ```bash
 npm install
 ```
@@ -61,12 +65,32 @@ npm install
 ### Start Backend
 In the `backend/` directory (with venv active):
 ```bash
-python main.py
+uvicorn main:app --host 0.0.0.0 --port 8000
 ```
-*Server runs at `http://localhost:8000`*
+*Note: Using `--host 0.0.0.0` allows other laptops to connect to your backend.*
 
 ### Start Frontend
 In the project root:
 ```bash
 npm run dev
 ```
+
+*App runs at `http://localhost:5173`*
+
+## 🧠 Architecture Overview
+
+1.  **Schema Indexing**: On startup, `rag_service.py` connects to the DB, fetches all table schemas, and creates vector embeddings using `SchemaRAG`.
+2.  **Query Processing**:
+    *   **Intent Detection**: Classifies queries as `SQL` or `ANALYSIS`.
+    *   **Retrieval**: Finds the top relevant tables using vector similarity.
+    *   **Prompting**: Constructs a strict prompt for Llama 3.2 with schema context and rules.
+    *   **Execution**: Validates and runs the SQL (if successful) or returns the analysis.
+
+## ⚠️ Troubleshooting
+
+*   **"Connection Refused" to LLM**: Ensure Ollama is running (`ollama serve`).
+*   **"Table not found"**: Restart the backend to refresh the schema cache if you added new tables.
+*   **"I couldn't generate valid SQL"**: Try rephrasing the question to be more specific or check if the table exists in the schema explorer.
+
+## 📝 License
+Proprietary / Internal Use Only.
