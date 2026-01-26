@@ -8,8 +8,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { ModelSelector } from '@/components/ModelSelector';
 import { useRAGChat } from '@/hooks/useRAGChat';
 import { DatabaseConnection } from '@/types/rag';
-import { DEMO_SCHEMAS } from '@/lib/demo-database';
-import { buildSchemaIndex } from '@/lib/schema-indexer';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Database, Plug, Sparkles } from 'lucide-react';
@@ -20,8 +18,7 @@ const Index = () => {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [connection, setConnection] = useState<DatabaseConnection | undefined>();
-  const [schemas, setSchemas] = useState(DEMO_SCHEMAS);
-  const [schemaIndex, setSchemaIndex] = useState(() => buildSchemaIndex(DEMO_SCHEMAS));
+  const [schemas, setSchemas] = useState<any[]>([]);
   const [isConnecting, setIsConnecting] = useState(false);
   const [selectedModel, setSelectedModel] = useState('google/gemini-3-flash-preview');
 
@@ -35,63 +32,93 @@ const Index = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Auto-connect with demo data on mount
+  // Function to fetch schemas from backend
+  const fetchSchemas = async () => {
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+      const response = await fetch(`${apiUrl}/api/schemas`);
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error("Failed to fetch schemas", error);
+      throw error;
+    }
+  };
+
+  // Auto-connect on mount
   useEffect(() => {
     const autoConnect = async () => {
       setIsConnecting(true);
-      await new Promise(r => setTimeout(r, 500));
-      setConnection({
-        id: crypto.randomUUID(),
-        name: 'Demo E-Commerce DB',
-        type: 'postgresql',
-        isConnected: true,
-        lastSync: new Date(),
-      });
-      setSchemas(DEMO_SCHEMAS);
-      setSchemaIndex(buildSchemaIndex(DEMO_SCHEMAS));
-      setIsConnecting(false);
+      try {
+        const data = await fetchSchemas();
+
+        setConnection({
+          id: crypto.randomUUID(),
+          name: 'PostgreSQL Database',
+          type: 'postgresql',
+          isConnected: true,
+          lastSync: new Date(),
+        });
+        setSchemas(data);
+      } catch (error) {
+        toast({ title: 'Connection Failed', description: 'Could not connect to backend', variant: 'destructive' });
+      } finally {
+        setIsConnecting(false);
+      }
     };
     autoConnect();
   }, []);
 
   const handleConnect = async (conn: Omit<DatabaseConnection, 'id' | 'isConnected' | 'lastSync'>) => {
     setIsConnecting(true);
-    await new Promise(r => setTimeout(r, 1000));
-    
-    const newConnection = {
-      ...conn,
-      id: crypto.randomUUID(),
-      isConnected: true,
-      lastSync: new Date(),
-    };
-    
-    setConnection(newConnection);
-    setSchemas(DEMO_SCHEMAS);
-    setSchemaIndex(buildSchemaIndex(DEMO_SCHEMAS));
-    setIsConnecting(false);
-    
-    toast({ 
-      title: '✅ Connected', 
-      description: `Connected to ${conn.name} with ${DEMO_SCHEMAS.length} tables (${schemaIndex.totalRows.toLocaleString()} rows)` 
-    });
+    setIsConnecting(true);
+    // Removed artificial delay
+
+    try {
+      const data = await fetchSchemas();
+
+      const newConnection = {
+        ...conn,
+        id: crypto.randomUUID(),
+        isConnected: true,
+        lastSync: new Date(),
+      };
+
+      setConnection(newConnection);
+      setSchemas(data);
+
+      toast({
+        title: 'Connected',
+        description: `Connected to ${conn.name} with ${data.length} tables`
+      });
+    } catch (error) {
+      toast({ title: 'Connection Failed', description: 'Could not connect to backend', variant: 'destructive' });
+    } finally {
+      setIsConnecting(false);
+    }
   };
 
   const handleDisconnect = () => {
     setConnection(undefined);
     setSchemas([]);
-    setSchemaIndex(buildSchemaIndex([]));
     clearMessages();
+    toast({ title: 'Disconnected', description: 'Database connection closed' });
   };
 
   const handleSync = async () => {
     setIsConnecting(true);
-    await new Promise(r => setTimeout(r, 800));
-    if (connection) {
-      setConnection({ ...connection, lastSync: new Date() });
-      setSchemaIndex(buildSchemaIndex(schemas));
+    try {
+      const data = await fetchSchemas();
+      setSchemas(data);
+      if (connection) {
+        setConnection({ ...connection, lastSync: new Date() });
+      }
+      toast({ title: 'Synced', description: 'Schema index refreshed successfully' });
+    } catch (e) {
+      toast({ title: 'Sync Failed', variant: 'destructive' });
+    } finally {
+      setIsConnecting(false);
     }
-    setIsConnecting(false);
-    toast({ title: '✅ Synced', description: 'Schema index refreshed successfully' });
   };
 
   return (
@@ -101,7 +128,7 @@ const Index = () => {
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar */}
         <aside className="w-80 border-r border-border bg-sidebar flex-shrink-0 flex flex-col">
-          <Tabs defaultValue="schema" className="flex-1 flex flex-col">
+          <Tabs defaultValue="schema" className="flex-1 flex flex-col min-h-0 h-full">
             <TabsList className="mx-4 mt-4 grid grid-cols-2">
               <TabsTrigger value="schema" className="gap-2">
                 <Database className="w-4 h-4" /> Schema
@@ -110,26 +137,13 @@ const Index = () => {
                 <Plug className="w-4 h-4" /> Connect
               </TabsTrigger>
             </TabsList>
-            
-            {/* Schema Stats */}
-            {connection?.isConnected && (
-              <div className="px-4 py-2 flex gap-2 flex-wrap">
-                <Badge variant="secondary" className="text-xs">
-                  {schemaIndex.totalTables} tables
-                </Badge>
-                <Badge variant="secondary" className="text-xs">
-                  {schemaIndex.totalColumns} columns
-                </Badge>
-                <Badge variant="secondary" className="text-xs">
-                  {schemaIndex.totalRows.toLocaleString()} rows
-                </Badge>
-              </div>
-            )}
-            
-            <TabsContent value="schema" className="flex-1 mt-0">
+
+            {/* Schema Stats - Removed (Duplicate) */}
+
+            <TabsContent value="schema" className="flex-1 mt-0 flex flex-col min-h-0 h-full overflow-hidden">
               <SchemaExplorer schemas={schemas} />
             </TabsContent>
-            <TabsContent value="connection" className="flex-1 mt-0">
+            <TabsContent value="connection" className="flex-1 mt-0 flex flex-col min-h-0 h-full overflow-hidden">
               <ConnectionPanel
                 connection={connection}
                 onConnect={handleConnect}
@@ -139,20 +153,11 @@ const Index = () => {
               />
             </TabsContent>
           </Tabs>
-          
           {/* AI Model Selector */}
           <div className="p-4 border-t border-border">
             <div className="flex flex-col gap-2">
               <span className="text-xs text-muted-foreground font-medium">AI Model</span>
               <ModelSelector value={selectedModel} onChange={setSelectedModel} />
-            </div>
-          </div>
-          
-          {/* AI Powered Badge */}
-          <div className="p-4 border-t border-border">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Sparkles className="w-3 h-3 text-primary" />
-              <span>Powered by Lovable AI (Free)</span>
             </div>
           </div>
         </aside>

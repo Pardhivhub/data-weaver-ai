@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { TableSchema } from '@/types/rag';
 import { cn } from '@/lib/utils';
-import { 
-  Database, 
-  Table2, 
-  ChevronRight, 
-  ChevronDown, 
+import {
+  Database,
+  Table2,
+  ChevronRight,
+  ChevronDown,
   Rows3,
   Key,
   Link2,
@@ -42,23 +42,23 @@ export function SchemaExplorer({ schemas, selectedTable, onTableSelect }: Schema
   const totalRows = schemas.reduce((sum, s) => sum + s.rowCount, 0);
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="h-full flex flex-col bg-card/50 border-r border-border">
       {/* Header */}
-      <div className="p-4 border-b border-border">
-        <div className="flex items-center gap-2 mb-3">
-          <Database className="w-5 h-5 text-primary" />
-          <h2 className="font-semibold text-foreground">Schema Explorer</h2>
-        </div>
-        
-        <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
-          <span className="flex items-center gap-1">
-            <Table2 className="w-3.5 h-3.5" />
-            {schemas.length} tables
-          </span>
-          <span className="flex items-center gap-1">
-            <Rows3 className="w-3.5 h-3.5" />
-            {totalRows.toLocaleString()} rows
-          </span>
+      <div className="p-4 border-b border-border space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center p-2">
+            <img
+              src="/triniti-logo.png"
+              alt="TRINITI"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div>
+            <h2 className="font-semibold text-foreground">Schema Explorer</h2>
+            <p className="text-xs text-muted-foreground">
+              {schemas.length} tables
+            </p>
+          </div>
         </div>
 
         <div className="relative">
@@ -108,8 +108,8 @@ export function SchemaExplorer({ schemas, selectedTable, onTableSelect }: Schema
                   </span>
                   <span className={cn(
                     'text-xs px-1.5 py-0.5 rounded',
-                    schema.rowCount === 0 
-                      ? 'bg-destructive/20 text-destructive' 
+                    schema.rowCount === 0
+                      ? 'bg-destructive/20 text-destructive'
                       : 'bg-muted text-muted-foreground'
                   )}>
                     {schema.rowCount.toLocaleString()}

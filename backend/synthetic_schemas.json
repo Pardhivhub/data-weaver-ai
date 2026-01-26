@@ -1,0 +1,693 @@
+[
+  {
+    "table_name": "flavours",
+    "schema": {
+      "columns": [
+        "id",
+        "flavour",
+        "variant"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing flavours data",
+      "row_count": 4
+    }
+  },
+  {
+    "table_name": "wastage_reasons",
+    "schema": {
+      "columns": [
+        "id",
+        "created_at",
+        "reason"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing wastage_reasons data",
+      "row_count": 4
+    }
+  },
+  {
+    "table_name": "application_features",
+    "schema": {
+      "columns": [
+        "group_status",
+        "group_id",
+        "status",
+        "id",
+        "creation_date",
+        "crumb_name",
+        "route_name",
+        "feature_name",
+        "crumb_list",
+        "route_path",
+        "created_by",
+        "display_name",
+        "image_path"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing application_features data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "customer_analysis_config",
+    "schema": {
+      "columns": [
+        "id",
+        "customer_id",
+        "machine_id",
+        "last_updated_by",
+        "last_updation_date",
+        "created_by",
+        "creation_date",
+        "config_type",
+        "config_value"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing customer_analysis_config data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "wastage_records",
+    "schema": {
+      "columns": [
+        "id",
+        "plant_id",
+        "line_id",
+        "machine_id",
+        "grammage",
+        "wastage_kg",
+        "production_start_time",
+        "production_end_time",
+        "creation_date",
+        "update_date",
+        "failed_bag_rejection",
+        "product_name",
+        "operator_name",
+        "jta_name",
+        "shift_incharge_name",
+        "comments",
+        "wastage_reason",
+        "flavour",
+        "shift"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing wastage_records data",
+      "row_count": 0
+    }
+  },
+  {
+    "table_name": "device_types",
+    "schema": {
+      "columns": [
+        "status",
+        "type_id",
+        "created_date",
+        "service_type",
+        "created_by",
+        "type_name",
+        "display_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing device_types data",
+      "row_count": 3
+    }
+  },
+  {
+    "table_name": "devices",
+    "schema": {
+      "columns": [
+        "id",
+        "customer_id",
+        "machine_id",
+        "end_date",
+        "creation_date",
+        "created_by",
+        "last_update_date",
+        "last_updated_by",
+        "device_type_id",
+        "alert_email_status",
+        "start_date",
+        "device_id",
+        "device_name",
+        "comments",
+        "active",
+        "ip_address",
+        "check_data",
+        "sample_json"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing devices data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "ega_details_data",
+    "schema": {
+      "columns": [
+        "t_weight",
+        "machine_id",
+        "preset_no",
+        "grammage",
+        "loop_id",
+        "over_scale",
+        "over_weight",
+        "total_weight_od",
+        "total_dumps",
+        "ega_limit",
+        "target_speed",
+        "proper",
+        "total_weight",
+        "start_time",
+        "end_time",
+        "run_duration",
+        "average_speed",
+        "mean_weight",
+        "theoretical_pack_weight",
+        "ega_gm",
+        "ega_percent",
+        "machine_name",
+        "variant",
+        "loop_name",
+        "plant_unit"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing ega_details_data data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "employees_list",
+    "schema": {
+      "columns": [
+        "id",
+        "active",
+        "created_at",
+        "updated_at",
+        "name",
+        "role"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing employees_list data",
+      "row_count": 0
+    }
+  },
+  {
+    "table_name": "gmiiot_lines",
+    "schema": {
+      "columns": [
+        "id",
+        "plant_id",
+        "line_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing gmiiot_lines data",
+      "row_count": 9
+    }
+  },
+  {
+    "table_name": "gmiiot_plants",
+    "schema": {
+      "columns": [
+        "plant_id",
+        "plant_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing gmiiot_plants data",
+      "row_count": 3
+    }
+  },
+  {
+    "table_name": "gsm_usage_details",
+    "schema": {
+      "columns": [
+        "id",
+        "weight",
+        "date",
+        "creation_date",
+        "update_date",
+        "batch_code",
+        "material_description",
+        "vendor",
+        "weight_type",
+        "shift"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing gsm_usage_details data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "gsm_vendor_details",
+    "schema": {
+      "columns": [
+        "update_date",
+        "creation_date",
+        "id",
+        "laminate_spec",
+        "laminate_spec_below_tolerance",
+        "laminate_sepc_above_tolerance",
+        "material_description",
+        "vendor"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing gsm_vendor_details data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "line_machines",
+    "schema": {
+      "columns": [
+        "id",
+        "loop_id",
+        "loop_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing line_machines data",
+      "row_count": 0
+    }
+  },
+  {
+    "table_name": "machine_grammage_summary",
+    "schema": {
+      "columns": [
+        "id",
+        "machine_id",
+        "time_block_start",
+        "grammage",
+        "created_at"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing machine_grammage_summary data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "machines",
+    "schema": {
+      "columns": [
+        "section_id",
+        "customer_id",
+        "loop_id",
+        "carrier_id",
+        "id",
+        "start_date",
+        "end_date",
+        "creation_date",
+        "created_by",
+        "last_update_date",
+        "last_updated_by",
+        "location_id",
+        "voltage_min_value",
+        "voltage_max_value",
+        "current_min_value",
+        "current_max_value",
+        "estimated_cycle_time",
+        "machine_name",
+        "comments",
+        "active"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing machines data",
+      "row_count": 36
+    }
+  },
+  {
+    "table_name": "application_group",
+    "schema": {
+      "columns": [
+        "id",
+        "group_name",
+        "display_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing application_group data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "customer_application_features",
+    "schema": {
+      "columns": [
+        "order_id",
+        "feature_id",
+        "customer_id",
+        "assigned_date",
+        "status",
+        "id",
+        "role_id",
+        "assigned_by"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing customer_application_features data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "customers",
+    "schema": {
+      "columns": [
+        "id",
+        "kwh_price",
+        "primary_customer",
+        "primary_cust_id",
+        "start_date",
+        "end_date",
+        "creation_date",
+        "created_by",
+        "last_update_date",
+        "last_updated_by",
+        "customer_name",
+        "comments",
+        "representor"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing customers data",
+      "row_count": 10
+    }
+  },
+  {
+    "table_name": "device_parameters",
+    "schema": {
+      "columns": [
+        "id",
+        "customer_id",
+        "machine_id",
+        "end_date",
+        "creation_date",
+        "created_by",
+        "last_update_date",
+        "last_updated_by",
+        "parameter_sequence",
+        "device_record_id",
+        "parameter_node",
+        "start_date",
+        "device_id",
+        "parameter_path",
+        "parameter_address",
+        "parameter_name",
+        "comments",
+        "active",
+        "alias_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing device_parameters data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "oee_details_data",
+    "schema": {
+      "columns": [
+        "reg_mark_err_kg",
+        "machine_id",
+        "preset_no",
+        "grammage",
+        "loop_id",
+        "fmd_error_kg",
+        "splice_error_kg",
+        "dump_error_kg",
+        "print_check_err_kg",
+        "pack_ega_limit",
+        "target_speed",
+        "proper",
+        "total_stop_time",
+        "clock_error",
+        "tube_change",
+        "interface_error",
+        "low_product_time",
+        "overlimit_count",
+        "start_time",
+        "end_time",
+        "good_bags",
+        "failed_bags",
+        "total_on_time",
+        "total_off_time",
+        "downtime_mins",
+        "run_duration",
+        "empty_bags",
+        "jaw_jam_error",
+        "jam_error",
+        "fmd_error",
+        "bag_length",
+        "film_width",
+        "gsm",
+        "one_bag_area",
+        "one_bag_wt",
+        "empty_bags_kg",
+        "failed_bags_kg",
+        "jam_error_kg",
+        "laminate_wastage",
+        "splice_error",
+        "dump_error",
+        "print_check_err",
+        "reg_mark_err",
+        "jaw_jam_error_kg",
+        "machine_name",
+        "variant",
+        "plant_unit",
+        "loop_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing oee_details_data data",
+      "row_count": 468
+    }
+  },
+  {
+    "table_name": "operator_data_entry",
+    "schema": {
+      "columns": [
+        "id",
+        "customer_id",
+        "machine_id",
+        "planned_production_time",
+        "estimated_cycle_time",
+        "last_updated_by",
+        "production_start_time",
+        "production_end_time",
+        "actual_production_quantity",
+        "setup_time",
+        "production_quantity",
+        "rejection_quantity",
+        "creation_date",
+        "created_by",
+        "last_update_date",
+        "product_code",
+        "setup_time_unit",
+        "oil_name",
+        "planned_time_unit",
+        "estimated_time_unit"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing operator_data_entry data",
+      "row_count": 468
+    }
+  },
+  {
+    "table_name": "preset_master_uploader",
+    "schema": {
+      "columns": [
+        "wastage_limit",
+        "preset_no",
+        "ega_limit",
+        "machine_speed",
+        "ega_percentage_limit",
+        "gsm",
+        "id",
+        "grammage",
+        "core_product",
+        "flavour",
+        "variant",
+        "product_name",
+        "plant_unit"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing preset_master_uploader data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "production_reconciliation",
+    "schema": {
+      "columns": [
+        "production_end_time",
+        "line_id",
+        "machine_id",
+        "production_date",
+        "id",
+        "grammage",
+        "actual_production_kg",
+        "reconciled_production_kg",
+        "created_at",
+        "production_start_time",
+        "shift"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing production_reconciliation data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "production_speed_details_data",
+    "schema": {
+      "columns": [
+        "end_time",
+        "machine_id",
+        "preset_no",
+        "loop_id",
+        "grammage",
+        "customer_id",
+        "production_speed_bpm",
+        "start_time",
+        "machine_name",
+        "variant",
+        "plant_unit",
+        "production_speed"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing production_speed_details_data data",
+      "row_count": 468
+    }
+  },
+  {
+    "table_name": "roles",
+    "schema": {
+      "columns": [
+        "creation_Date",
+        "id",
+        "customer_id",
+        "is_Admin",
+        "created_by",
+        "role_name",
+        "active"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing roles data",
+      "row_count": 4
+    }
+  },
+  {
+    "table_name": "topic_subscription_config",
+    "schema": {
+      "columns": [
+        "device_id",
+        "customer_id",
+        "machine_id",
+        "id",
+        "active",
+        "created_by",
+        "creation_date",
+        "last_updated_by",
+        "updation_date",
+        "duration_value",
+        "topic_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing topic_subscription_config data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "user_role_application_features",
+    "schema": {
+      "columns": [
+        "id",
+        "role_id",
+        "customer_id",
+        "created_by",
+        "creation_date",
+        "last_updated_by",
+        "updation_date",
+        "active",
+        "application_feature_id",
+        "order_id"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing user_role_application_features data",
+      "row_count": 1
+    }
+  },
+  {
+    "table_name": "user_roles",
+    "schema": {
+      "columns": [
+        "updated_by",
+        "role_id",
+        "user_id",
+        "user_role_id",
+        "creation_date",
+        "updation_date",
+        "customer_id",
+        "created_by",
+        "active"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing user_roles data",
+      "row_count": 10
+    }
+  },
+  {
+    "table_name": "users",
+    "schema": {
+      "columns": [
+        "user_id",
+        "end_date",
+        "creation_date",
+        "created_by",
+        "last_update_date",
+        "last_updated_by",
+        "role_id",
+        "super_user",
+        "role_changed_status",
+        "admin_access_request_id",
+        "deactivate_user_status",
+        "customer_id",
+        "start_date",
+        "user_name",
+        "password",
+        "comments",
+        "admin",
+        "password_reset_access_token",
+        "active",
+        "email",
+        "mobile",
+        "first_name",
+        "last_name"
+      ]
+    },
+    "metadata": {
+      "description": "Table containing users data",
+      "row_count": 10
+    }
+  }
+]

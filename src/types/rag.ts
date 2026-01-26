@@ -46,6 +46,11 @@ export interface SQLValidation {
   warnings: string[];
 }
 
+export interface RAGReasoning {
+  table_name: string;
+  score: number;
+}
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant' | 'system';
@@ -56,6 +61,7 @@ export interface Message {
   generatedSQL?: string;
   queryResult?: QueryResult;
   isStreaming?: boolean;
+  ragReasoning?: RAGReasoning[];
 }
 
 export interface DatabaseConnection {

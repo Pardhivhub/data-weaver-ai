@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" fill="#ffffff" rx="4"/>
+  <!-- Blue triangle from TRINITI logo -->
+  <path d="M 6 20 L 12 8 L 18 20 Z" fill="#0066cc"/>
+</svg>

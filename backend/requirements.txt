@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+requests
+sqlite-utils
+pandas
+numpy
+h5py
+tensorflow
+scikit-learn
+sentence-transformers
+torch

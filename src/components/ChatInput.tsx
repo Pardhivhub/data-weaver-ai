@@ -10,15 +10,6 @@ interface ChatInputProps {
   placeholder?: string;
 }
 
-const EXAMPLE_QUERIES = [
-  'Show me all users with more than 5 orders',
-  'What is the relationship between revenue and customer satisfaction?',
-  'List the top 10 products by sales',
-  'Why might customer retention be declining?',
-  'Count orders from the last 30 days',
-  'Explain the correlation between price and demand',
-];
-
 export function ChatInput({ onSend, isLoading, onCancel, placeholder }: ChatInputProps) {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -43,27 +34,8 @@ export function ChatInput({ onSend, isLoading, onCancel, placeholder }: ChatInpu
     }
   };
 
-  const handleExampleClick = (query: string) => {
-    setInput(query);
-    textareaRef.current?.focus();
-  };
-
   return (
     <div className="space-y-4">
-      {/* Example queries */}
-      {!input && (
-        <div className="flex flex-wrap gap-2 justify-center">
-          {EXAMPLE_QUERIES.slice(0, 3).map((query, i) => (
-            <button
-              key={i}
-              onClick={() => handleExampleClick(query)}
-              className="px-3 py-1.5 text-xs rounded-full bg-secondary hover:bg-secondary/80 text-secondary-foreground transition-colors border border-border/50"
-            >
-              {query}
-            </button>
-          ))}
-        </div>
-      )}
 
       {/* Input container */}
       <div className="relative glass-card rounded-2xl p-1.5 glow-subtle">
@@ -84,7 +56,7 @@ export function ChatInput({ onSend, isLoading, onCancel, placeholder }: ChatInpu
               )}
             />
           </div>
-          
+
           {isLoading ? (
             <Button
               onClick={onCancel}

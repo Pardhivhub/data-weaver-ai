@@ -4,6 +4,8 @@ import { Database, Brain, Bot, User, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 import { formatSQLForDisplay } from '@/lib/sql-validator';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Layers } from 'lucide-react';
 
 interface ChatMessageProps {
   message: Message;
@@ -33,10 +35,18 @@ export function ChatMessage({ message }: ChatMessageProps) {
           'flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center',
           isUser
             ? 'bg-primary/20 text-primary'
-            : 'bg-secondary text-secondary-foreground'
+            : 'bg-secondary text-secondary-foreground p-1.5'
         )}
       >
-        {isUser ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
+        {isUser ? (
+          <User className="w-5 h-5" />
+        ) : (
+          <img
+            src="/triniti-logo.png"
+            alt="TRINITI"
+            className="w-full h-full object-contain"
+          />
+        )}
       </div>
 
       {/* Content */}
@@ -65,7 +75,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
                 ({Math.round(message.intent.confidence * 100)}%)
               </span>
             </span>
-            
+
             {message.selectedTable && (
               <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-muted text-muted-foreground">
                 {message.selectedTable}
@@ -81,6 +91,24 @@ export function ChatMessage({ message }: ChatMessageProps) {
             isUser ? 'rounded-tr-sm' : 'rounded-tl-sm'
           )}
         >
+          {/* RAG Reasoning / Retrieved Tables */}
+          {isAssistant && message.ragReasoning && message.ragReasoning.length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-2 pt-1 border-b border-border/10 pb-2">
+              <div className="flex items-center gap-1.5 w-full mb-1">
+                <Layers className="w-3 h-3 text-muted-foreground" />
+                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Retrieved Tables
+                </span>
+              </div>
+              {message.ragReasoning.map((rag, i) => (
+                <Badge key={i} variant="outline" className="text-[10px] py-0 h-5 bg-background/50 border-primary/20 text-muted-foreground whitespace-nowrap">
+                  {rag.table_name}
+                  <span className="ml-1.5 opacity-60">{(rag.score * 100).toFixed(0)}%</span>
+                </Badge>
+              ))}
+            </div>
+          )}
+
           {/* Message content */}
           <div className="prose prose-invert prose-sm max-w-none">
             {message.isStreaming && !message.content ? (
@@ -125,23 +153,23 @@ export function ChatMessage({ message }: ChatMessageProps) {
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-primary uppercase tracking-wide">
-                  📊 Results ({message.queryResult.rowCount} rows)
+                  Results ({message.queryResult.rowCount} rows)
                 </span>
                 {message.queryResult.executionTime && (
                   <span className="text-xs text-success font-medium">
-                    ⚡ {message.queryResult.executionTime}ms
+                    {message.queryResult.executionTime}ms
                   </span>
                 )}
               </div>
               <div className="bg-slate-900 border border-border rounded-lg overflow-hidden">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto max-h-[400px]"> {/* Added max-height for large result sets */}
                   <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-slate-800 border-b border-border">
+                    <thead className="sticky top-0 z-10"> {/* Sticky header */}
+                      <tr className="bg-slate-800 border-b border-border shadow-sm">
                         {Object.keys(message.queryResult.data[0]).map((key) => (
                           <th
                             key={key}
-                            className="px-4 py-3 text-left font-bold text-primary uppercase text-xs tracking-wider"
+                            className="px-4 py-3 text-left font-bold text-primary uppercase text-xs tracking-wider bg-slate-800"
                           >
                             {key}
                           </th>
@@ -150,13 +178,13 @@ export function ChatMessage({ message }: ChatMessageProps) {
                     </thead>
                     <tbody className="divide-y divide-border/50">
                       {message.queryResult.data.slice(0, 10).map((row, i) => (
-                        <tr 
-                          key={i} 
+                        <tr
+                          key={i}
                           className="hover:bg-slate-800/50 transition-colors"
                         >
                           {Object.values(row).map((value, j) => (
-                            <td 
-                              key={j} 
+                            <td
+                              key={j}
                               className="px-4 py-3 text-foreground font-medium whitespace-nowrap"
                             >
                               {value === null ? (
