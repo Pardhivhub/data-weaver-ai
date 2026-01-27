@@ -10,3 +10,4 @@ tensorflow
 scikit-learn
 sentence-transformers
 torch
+python-dotenv

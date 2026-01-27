@@ -9,12 +9,15 @@ from typing import Dict, Any, List
 warnings.filterwarnings("ignore")
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(__file__), '..', '..', '.env'))
+
 # Local imports
 from app.services.schema_rag import SchemaRAG
 from app.services.sql_executor import SQLExecutor
 
 # Configuration
-OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
 
 # Database connection string - modify this line to switch databases
 DATABASE_FILE = "postgresql://postgres@localhost:5432/triniti_db"
